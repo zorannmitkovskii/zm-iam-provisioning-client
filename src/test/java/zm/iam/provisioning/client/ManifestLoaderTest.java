@@ -84,6 +84,19 @@ class ManifestLoaderTest {
         assertThat(settings.ssoSessionMaxLifespanSeconds()).isEqualTo(2592000);
     }
 
+    @Test
+    @DisplayName("Brute-force protection and refresh-token rotation parse")
+    void loginProtectionParses() {
+        var loader = new ManifestLoader(new DefaultResourceLoader(), noEnv());
+        var settings = loader.load("classpath:manifests/valid/login-protection.yml").realms().get(0).settings();
+        assertThat(settings.bruteForceProtected()).isTrue();
+        assertThat(settings.failureFactor()).isEqualTo(10);
+        assertThat(settings.waitIncrementSeconds()).isEqualTo(900);
+        assertThat(settings.maxFailureWaitSeconds()).isEqualTo(900);
+        assertThat(settings.revokeRefreshToken()).isTrue();
+        assertThat(settings.refreshTokenMaxReuse()).isZero();
+    }
+
     private static Function<String, String> noEnv() {
         return name -> null;
     }
